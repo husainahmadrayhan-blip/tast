@@ -764,14 +764,20 @@ button,.btn-upload{border:0;border-radius:11px;padding:11px 12px;font-weight:900
     const setByData=(root,key,val)=>{if(!root||!val)return;const el=root.querySelector('[data-field="'+key+'"]');if(el)el.textContent=val;};
 
     // 3. JSC Certificate 2019 (#tpl-jsc)
+    // This template uses data-k attributes (not data-field), so map to its real editable fields.
     const jscRoot=document.getElementById('tpl-jsc');
     if(jscRoot){
-      const setF=(key,val)=>{const el=jscRoot.querySelector('[data-field="'+key+'"]');if(el)el.textContent=val;};
-      setF('candidateName',(json.nameEnglish||'').toUpperCase());
-      setF('fatherName',(json.fatherNameEnglish||'').toUpperCase());
-      setF('motherName',(json.motherNameEnglish||'').toUpperCase());
-      if(json.dateOfBirthInWords)setF('dobWords',json.dateOfBirthInWords);
-      if(json.result)setF('gpa',json.result);
+      const setJsc=(key,val)=>{const el=jscRoot.querySelector('[data-k="'+key+'"]');if(el && val!==undefined && val!==null && String(val).trim()!=='')el.textContent=String(val).trim();};
+      setJsc('studentName',(json.nameEnglish||'').toUpperCase());
+      setJsc('fatherName',(json.fatherNameEnglish||'').toUpperCase());
+      setJsc('motherName',(json.motherNameEnglish||'').toUpperCase());
+      if(json.dateOfBirthInWords){
+        const words=String(json.dateOfBirthInWords).trim().replace(/\s+/g,' ');
+        const monthMatch=words.match(/^(.+?\b(?:January|February|March|April|May|June|July|August|September|October|November|December))\s+(.+)$/i);
+        if(monthMatch){setJsc('dobWords1',monthMatch[1]);setJsc('dobWords2',monthMatch[2]);}
+        else {const parts=words.split(' ');setJsc('dobWords1',parts.slice(0,2).join(' '));setJsc('dobWords2',parts.slice(2).join(' '));}
+      }
+      setJsc('gpa',json.result||'');
     }
 
     // 4. Education Board Result 2023 (#tpl-board)
